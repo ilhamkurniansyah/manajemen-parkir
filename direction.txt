@@ -1,0 +1,13 @@
+## Direction contract
+
+THESIS: A parking desk shown as a live concourse board. Rows are vehicles, columns are fixed, and a change ripples through the row like a split-flap update. It refuses the dashboard of same-size cards and the warm consumer-app look; the grid is the interface.
+
+OWN-WORLD: Graphite flap faces (#0E1012) inside a brushed steel frame (#23272C), painted off-white letters (#F2F0E9), hairline rules, amber row lamps (#E9A93B) for the active or queued state, dim red (#D5564B) for cancelled, muted teal (#4E9C86) for available. One condensed humanist sans carries every cell; nothing is rounded except small status dots.
+
+STORY: The operator reads the board at a glance: which vehicles occupy the lot, which are waiting, which row changed. Sorting re-ranks the board, searching isolates a row, undo restores the previous board, and the route view answers where a driver goes next.
+
+FIRST VIEWPORT: A 1440x900 desktop shell. Left 210px rail holds five named destinations and a live count. Header carries the lot name, clock, and three counters. The work area is a ruled table with fixed columns and flap cells; the active row has an amber lamp. A form panel sits at right with validation beside each field.
+
+FORM: split-flap concourse board, candidate 6. seed:6487c5b913f7a813
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -1,0 +1,34 @@
+# Build output
+build/
+build-*/
+*.exe
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Qt generated
+*_autogen/
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.o
+*.obj
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Impeccable design tooling cache
+.impeccable/
+
+# Python cache for helper scripts
+__pycache__/
+*.pyc
