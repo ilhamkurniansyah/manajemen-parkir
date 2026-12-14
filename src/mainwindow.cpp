@@ -224,9 +224,6 @@ void MainWindow::buildUi()
         rl->addWidget(b);
     }
     rl->addStretch(1);
-    QLabel *note = makeLabel(QStringLiteral("STRUKTUR DATA\nC++ / QT WIDGETS\nPENGUMPULAN 18.12.2026"), "railNote");
-    note->setContentsMargins(22, 0, 0, 0);
-    rl->addWidget(note);
 
     m_stack = new QStackedWidget;
     m_stack->addWidget(buildBoardPage());

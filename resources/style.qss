@@ -85,12 +85,6 @@ QPushButton#nav:checked {
     border-left: 3px solid #E9A93B;
 }
 
-QLabel#railNote {
-    color: #5F686F;
-    font-size: 11px;
-    line-height: 150%;
-}
-
 QWidget#page {
     background: #121417;
 }
