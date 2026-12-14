@@ -103,6 +103,7 @@ void setCell(QTableWidget *table, int row, int col, const Vehicle &v, const QStr
 {
     QTableWidgetItem *item = new QTableWidgetItem(cell(v, header));
     if (header == "WARNA") item->setData(Qt::UserRole, colorHex(v.color));
+    item->setData(Qt::UserRole + 1, v.status);
     table->setItem(row, col, item);
 }
 
