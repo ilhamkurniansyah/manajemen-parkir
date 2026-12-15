@@ -181,7 +181,7 @@ doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 h1("KATA PENGANTAR")
 p("Laporan ini menyertakan program yang dibangun untuk tugas akhir Struktur Data. Isinya menjelaskan alur kerja aplikasi, pilihan struktur data, dan hasil uji coba yang dijalankan pada mesin lokal. Laporan dan program dibuat bersama supaya setiap tombol di antarmuka dapat ditelusur kembali ke kode yang menjalankannya.")
 p("Kami mengucapkan terima kasih kepada dosen pengampu yang memberikan ketentuan tugas, kepada rekan satu kelompok yang menyelesaikan bagian masing-masing, dan kepada siapa pun yang mencoba aplikasi ini dan memberi masukan. Catatan mengenai perubahan pada data kendaraan sengaja dipertahankan di laporan supaya pembaca dapat mengikuti alasan di balik pilihan field tersebut.")
-p("Laporan ini masih memiliki bagian yang perlu dilengkapi sebelum dikumpulkan, terutama nama, NIM, identitas kelompok, dan identitas dosen. Bagian tersebut ditandai dengan tanda kurung siku pada sampul dan pada daftar pembagian tugas.")
+p("Laporan ini masih memiliki bagian yang perlu dilengkapi sebelum dikumpulkan, terutama nama anggota bagian GUI Qt, NIM, identitas kelompok, dan identitas dosen. Bagian tersebut ditandai dengan tanda kurung siku pada sampul dan pada daftar pembagian tugas.")
 
 # ======================= DAFTAR ISI =======================
 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
@@ -225,16 +225,16 @@ caption("Tabel 1.1  Pembagian tugas kelompok", above=True)
 table(
     ["No", "Anggota", "Bagian program", "Bagian laporan"],
     [
-        ["1", "Ketua & Data\n[nama belum diisi]", "Array, Linked List, simpan/muat berkas, tiga puluh data, penggabungan modul", "Latar belakang, rumusan masalah, tujuan"],
+        ["1", "Daffa", "Linked List, Array, simpan/muat berkas, tiga puluh data, penggabungan modul", "Latar belakang, rumusan masalah, tujuan"],
         ["2", "Alan Fata", "Merge Sort, Binary Search, BST", "Teori sorting dan searching"],
-        ["3", "Graph\n[nama belum diisi]", "Adjacency List, Dijkstra, heap, rute, peringkat durasi", "Teori graph dan heap"],
-        ["4", "GUI Qt\n[nama belum diisi]", "Seluruh halaman, tabel, form, tombol, validasi input", "Flowchart dan screenshot"],
-        ["5", "Stack, Queue & Dokumentasi\n[nama belum diisi]", "Undo, antrean, pengujian, penggabungan laporan, koordinasi video", "Teori stack dan queue, analisis, kesimpulan"],
+        ["3", "Natan", "Adjacency List, Dijkstra, heap, rute, peringkat durasi", "Teori graph dan heap"],
+        ["4", "[nama belum diisi]", "Seluruh halaman, tabel, form, tombol, validasi input", "Flowchart dan screenshot"],
+        ["5", "Ilham Kurniansyah", "Undo, antrean, pengujian, penggabungan laporan, koordinasi video", "Teori stack dan queue, analisis, kesimpulan"],
     ],
     widths=[1, 3.6, 6.2, 5.2],
     font_size=9,
 )
-p("Nama dan NIM empat anggota belum diberikan saat laporan ini disusun. Kolom tersebut perlu diisi sebelum berkas dikumpulkan.", italic=True, size=10)
+p("Nama anggota bagian GUI Qt belum diisi. Bagian tersebut perlu dilengkapi sebelum berkas dikumpulkan.", italic=True, size=10)
 
 # ======================= BAB II =======================
 h1("BAB II  LANDASAN TEORI")
@@ -508,12 +508,12 @@ p("Naskah ini dipakai sebagai bahan koordinasi pembuatan video. Durasi target ti
 table(
     ["Bagian", "Penyaji", "Isi"],
     [
-        ["Pembukaan", "Ketua", "Menjelaskan latar belakang dan tujuan aplikasi parkir kampus"],
-        ["Struktur data", "Ketua", "Mendemokan Array, Linked List, dan penyimpanan CSV"],
+        ["Pembukaan", "Daffa", "Menjelaskan latar belakang dan tujuan aplikasi parkir kampus"],
+        ["Struktur data", "Daffa", "Mendemokan Array, Linked List, dan penyimpanan CSV"],
         ["Sorting dan searching", "Alan Fata", "Menekan sortir, Binary Search, dan BST Search"],
-        ["Graph dan heap", "Anggota graf", "Menunjukkan rute A - D dan peringkat durasi"],
+        ["Graph dan heap", "Natan", "Menunjukkan rute A - D dan peringkat durasi"],
         ["Antarmuka", "Anggota GUI", "Menunjukkan lima halaman dan validasi form"],
-        ["Stack, queue, penutup", "Anggota dokumentasi", "Mendemokan undo, antrean, dan menyampaikan kesimpulan"],
+        ["Stack, queue, penutup", "Ilham Kurniansyah", "Mendemokan undo, antrean, dan menyampaikan kesimpulan"],
     ],
     widths=[3.4, 3.4, 9.2],
     font_size=9,

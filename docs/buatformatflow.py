@@ -81,7 +81,7 @@ diamond(5, 6.1, 5.4, 1.0, "Hitung rute / peringkat?")
 arrow(7.7, 6.1, 8.4, 6.1, "Ya")
 arrow(2.3, 6.1, 1.6, 6.1, "Tidak")
 box(8.5, 5.0, 2.7, 0.9, "Dijkstra + Heap\nGraph ketetanggaan", fontsize=8.2)
-box(1.5, 5.0, 2.6, 0.9, "Heap maks IPK\nPeringkat", fontsize=8.2)
+box(1.5, 5.0, 2.6, 0.9, "Heap maks durasi\nPeringkat", fontsize=8.2)
 arrow(8.4, 5.65, 8.5, 5.45)
 arrow(1.6, 5.65, 1.5, 5.45)
 

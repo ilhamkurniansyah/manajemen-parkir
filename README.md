@@ -87,13 +87,13 @@ Laporan_Projek_Akhir_Struktur_Data.docx
 
 | No | Anggota | Bagian program | Bagian laporan |
 |---|---|---|---|
-| 1 | Ketua & Data | Array, Linked List, simpan/muat berkas, penggabungan modul | Latar belakang, rumusan masalah, tujuan |
+| 1 | Daffa | Linked List, Array, simpan/muat berkas, penggabungan modul | Latar belakang, rumusan masalah, tujuan |
 | 2 | Alan Fata | Merge Sort, Binary Search, BST | Teori sorting dan searching |
-| 3 | Graph | Adjacency List, Dijkstra, heap, rute, peringkat | Teori graph dan heap |
-| 4 | GUI Qt | Seluruh halaman, tabel, form, tombol, validasi | Flowchart dan screenshot |
-| 5 | Stack, Queue & Dokumentasi | Undo, antrean, pengujian, penggabungan laporan | Teori stack dan queue, analisis, kesimpulan |
+| 3 | Natan | Adjacency List, Dijkstra, heap, rute, peringkat | Teori graph dan heap |
+| 4 | [nama belum diisi] | Seluruh halaman, tabel, form, tombol, validasi | Flowchart dan screenshot |
+| 5 | Ilham Kurniansyah | Undo, antrean, pengujian, penggabungan laporan | Teori stack dan queue, analisis, kesimpulan |
 
-Nama anggota selain Alan Fata belum diisi.
+Nama anggota bagian GUI Qt belum diisi.
 
 ## Lisensi
 
