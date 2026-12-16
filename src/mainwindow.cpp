@@ -23,6 +23,8 @@
 #include <QTimer>
 #include <QMessageBox>
 #include <QDir>
+#include <QFileInfo>
+#include <QCoreApplication>
 #include <algorithm>
 
 #ifndef DATA_PATH
@@ -30,6 +32,15 @@
 #endif
 
 namespace {
+
+// Versi portabel: pakai CSV di sebelah exe kalau ada, supaya folder
+// program bisa dipindah ke komputer lain tanpa mengubah path.
+QString dataFilePath()
+{
+    const QString beside = QCoreApplication::applicationDirPath() + "/data/parkir.csv";
+    if (QFileInfo::exists(beside)) return beside;
+    return QStringLiteral(DATA_PATH);
+}
 
 QLabel *makeLabel(const QString &text, const QString &objectName = QString())
 {
@@ -139,7 +150,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     buildUi();
 
     QString error;
-    if (!m_store.load(QStringLiteral(DATA_PATH), &error))
+    if (!m_store.load(dataFilePath(), &error))
         logLine("Data awal tidak dimuat: " + error);
     else
         logLine("Data awal dimuat: " + QString::number(m_store.size()) + " kendaraan.");
@@ -733,9 +744,9 @@ void MainWindow::searchBst()
 void MainWindow::saveFile()
 {
     QString error;
-    if (m_store.save(QStringLiteral(DATA_PATH), &error))
+    if (m_store.save(dataFilePath(), &error))
     {
-        logLine("Data disimpan ke " + QStringLiteral(DATA_PATH) + ".");
+        logLine("Data disimpan ke " + dataFilePath() + ".");
         setStatus("Data tersimpan (" + QString::number(m_store.size()) + " baris).");
     }
     else
@@ -748,7 +759,7 @@ void MainWindow::loadFile()
 {
     pushUndo();
     QString error;
-    if (!m_store.load(QStringLiteral(DATA_PATH), &error))
+    if (!m_store.load(dataFilePath(), &error))
     {
         m_undo.removeLast();
         setStatus(error);
