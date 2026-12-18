@@ -81,8 +81,8 @@ PEOPLE = [
         "peran": "Ketua & Data",
         "sumber": "core",
         "kode": ["ParkingStore", "~ParkingStore", "clear", "add", "remove", "findById",
-                 "insertionOrder", "snapshot", "restore", "save", "load",
-                 "colorNames", "brandNames"],
+                 "insertionOrder", "snapshot", "arrayOrder", "displayRows", "restore",
+                 "save", "load", "colorNames", "brandNames"],
         "program": ["data/parkir.csv"],
         "tugas": [
             "Menyimpan data kendaraan pada Array berkapasitas 120 dan Linked List buatan sendiri.",
@@ -149,7 +149,7 @@ PEOPLE = [
         "berkas": "Ilham-Kurniansyah",
         "peran": "Stack & Queue",
         "sumber": "window",
-        "kode": ["pushUndo", "undo", "enqueueVehicle", "dequeueVehicle"],
+        "kode": ["pushUndo", "dropUndo", "undo", "enqueueVehicle", "dequeueVehicle"],
         "program": [],
         "tugas": [
             "Menyimpan keadaan papan pada Stack dan mengembalikannya lewat tombol undo.",
@@ -171,8 +171,8 @@ WIN_INCLUDES = (
     "#include <QListWidget>\n#include <QStackedWidget>\n"
     "#include <QTableWidgetItem>\n#include <QHeaderView>\n"
     "#include <QRegularExpression>\n#include <QDateTime>\n#include <QHash>\n"
-    "#include <QTimer>\n#include <QMessageBox>\n#include <QDir>\n"
-    "#include <algorithm>\n\n"
+    "#include <QTimer>\n#include <QMessageBox>\n#include <QDir>\n#include <QFileInfo>\n"
+    "#include <QCoreApplication>\n#include <algorithm>\n\n"
 )
 
 

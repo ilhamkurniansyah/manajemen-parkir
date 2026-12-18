@@ -22,11 +22,72 @@ sendiri di dalam kode, bukan memakai container STL sebagai pengganti.
 
 ## Halaman aplikasi
 
-1. **Papan Live** — delapan baris terakhir, dengan efek baris bergeser saat data berubah.
-2. **Data Kendaraan** — tabel lengkap, form dengan validasi, sortir, pencarian, simpan, dan muat.
-3. **Antrean & Undo** — queue kendaraan dan tumpukan undo.
-4. **Rute Gedung** — daftar ketetanggaan enam gedung dan hasil Dijkstra.
-5. **Peringkat Durasi** — hasil heap maksimum dan statistik BST.
+1. **Papan Live** - delapan baris terakhir, dengan efek baris bergeser saat data berubah.
+2. **Data Kendaraan** - tabel lengkap, form dengan validasi, sortir, pencarian, simpan, dan muat.
+3. **Antrean & Undo** - queue kendaraan dan tumpukan undo.
+4. **Rute Gedung** - daftar ketetanggaan enam gedung dan hasil Dijkstra.
+5. **Peringkat Durasi** - hasil heap maksimum dan statistik BST.
+
+## Cara memakai aplikasi
+
+Jalankan `parkir.exe`. Di bagian atas jendela ada tiga penghitung: **TERISI**
+(kendaraan berstatus Parkir), **ANTREAN** (isi queue), dan **DATA** (seluruh baris,
+termasuk yang sudah Keluar). Status setiap tombol tampil di bilah bawah jendela.
+
+### 1. Papan Live
+
+- Menampilkan delapan data terakhir yang masuk, baris terbaru di paling atas.
+- **MUAT ULANG PAPAN** menyegarkan tampilan dari data yang sedang dimuat. Tombol ini
+  tidak membaca ulang berkas CSV, jadi perubahan yang belum disimpan tidak hilang.
+- **BATALKAN (UNDO)** mengembalikan keadaan papan sebelum perubahan terakhir.
+- **CATATAN PERUBAHAN** mencatat setiap tambah, ubah, hapus, sortir, muat, dan undo.
+
+### 2. Data Kendaraan
+
+- **Menambah data:** isi form di kanan (PLAT, NAMA, WARNA, MEREK, DURASI, JENIS,
+  GEDUNG, SLOT, MASUK, STATUS), lalu tekan **TAMBAH KENDARAAN**. ID dibuat otomatis
+  dengan format `K-001`. Plat harus berpola seperti `B 1234 ABC`, durasi 1-1440 menit,
+  slot 1-30, dan jam masuk berformat `HH:MM`. Kesalahan validasi muncul di bawah form.
+- **Memilih data:** klik satu baris pada tabel. Form terisi, lalu **PERBARUI DATA**
+  menyimpan perubahan atau **HAPUS DATA** membuang baris itu. Kedua tombol menolak
+  bekerja bila belum ada baris yang dipilih.
+- **Mencari:** ketik nomor plat di kotak pencarian. **BST SEARCH** bisa dipakai kapan
+  saja. **BINARY SEARCH** hanya bekerja setelah data terurut; bila belum, aplikasi
+  meminta Anda menekan **SORTIR PLAT (MERGE SORT)** lebih dulu. Setelah pencarian,
+  tabel hanya menampilkan satu baris; tekan **TAMPILKAN SEMUA** untuk kembali.
+- **SORTIR PLAT (MERGE SORT)** mengurutkan tabel menurut plat. Setelah terurut, data
+  baru tetap disisipkan pada posisi yang benar dan hasil sortir bisa di-undo.
+- **SIMPAN CSV** menulis seluruh data ke `data/parkir.csv`. **MUAT CSV** membaca ulang
+  berkas itu dan membuang perubahan yang belum disimpan; langkah ini bisa di-undo.
+
+### 3. Antrean & Undo
+
+- Ketik nomor plat di kotak input, lalu **AMBIL NOMOR ANTREAN** untuk menambah ke
+  belakang queue. **LAYANI ANTREAN** mengeluarkan nomor terdepan (masuk pertama,
+  keluar pertama). Daftar antrean tampil di bawah tombol.
+- **UNDO PERUBAHAN** sama dengan tombol undo di Papan Live. Tumpukan undo menyimpan
+  paling banyak 30 keadaan, mencakup tambah, ubah, hapus, sortir, dan muat CSV.
+
+### 4. Rute Gedung
+
+- Pilih gedung asal pada **DARI** dan tujuan pada **KE** (A sampai F), lalu tekan
+  **HITUNG RUTE**. Hasilnya berupa jalur terpendek beserta total jarak dalam meter;
+  memilih ulang kombo juga langsung menghitung ulang.
+- Daftar ketetanggaan menampilkan tetangga langsung dari gedung asal beserta jaraknya.
+  Tabel jarak lengkap ada di sisi kanan.
+
+### 5. Peringkat Durasi
+
+- Tabel mengurutkan semua kendaraan dari durasi parkir terlama ke tersingkat memakai
+  heap maksimum. Peringkat diperbarui otomatis setiap data berubah.
+- **HITUNG PERINGKAT DURASI** menyusun ulang tabel. **CEK STATISTIK BST** menampilkan
+  jumlah simpul dan tinggi pohon pencarian yang dibangun dari plat kendaraan.
+
+### Berkas data
+
+Data dibaca dan ditulis dari `data/parkir.csv` di samping `parkir.exe`, dengan
+pemisah titik koma dan sebelas kolom. Perubahan hanya tersimpan permanen setelah
+**SIMPAN CSV** ditekan.
 
 ## Data kendaraan
 

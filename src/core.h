@@ -41,9 +41,12 @@ public:
     bool remove(const QString &id, QString *error = nullptr);
     Vehicle *findById(const QString &id) const;
     void clear();
-    void restore(const QVector<Vehicle> &rows);
+    void restore(const QVector<Vehicle> &rows, bool sorted = false);
     QVector<Vehicle> snapshot() const;
     QVector<Vehicle> insertionOrder() const;
+    QVector<Vehicle> arrayOrder() const;
+    QVector<Vehicle> displayRows() const;
+    bool isSorted() const { return m_sorted; }
 
     void mergeSort();
     Vehicle *binarySearch(const QString &plate) const;
@@ -88,7 +91,7 @@ private:
 
     void merge(Vehicle **a, int left, int mid, int right, Vehicle **tmp);
     void mergeSort(Vehicle **a, int left, int right, Vehicle **tmp);
-    BstNode *buildBst(int left, int right);
+    BstNode *buildBst(Vehicle **sorted, int left, int right);
     void clearBst(BstNode *node);
     Vehicle *bstSearch(BstNode *node, const QString &plate) const;
     int height(BstNode *node) const;

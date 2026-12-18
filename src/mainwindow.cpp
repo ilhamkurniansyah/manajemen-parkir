@@ -70,6 +70,7 @@ QComboBox *makeCombo(const QStringList &items)
 {
     QComboBox *c = new QComboBox;
     c->addItems(items);
+    c->setMinimumWidth(140);
     return c;
 }
 
@@ -123,20 +124,21 @@ void applyWidths(QTableWidget *table, const QStringList &headers)
     table->resizeColumnsToContents();
     for (int c = 0; c < headers.size(); ++c)
     {
-        int minimum = 70;
-        if (headers[c] == "PLAT") minimum = 116;
-        else if (headers[c] == "NAMA") minimum = 152;
-        else if (headers[c] == "WARNA") minimum = 84;
-        else if (headers[c] == "MEREK") minimum = 100;
-        else if (headers[c] == "ID") minimum = 104;
-        else if (headers[c] == "NO") minimum = 48;
-        else if (headers[c] == "JENIS") minimum = 76;
-        else if (headers[c] == "GEDUNG") minimum = 84;
-        else if (headers[c] == "STATUS") minimum = 86;
-        else if (headers[c] == "MASUK") minimum = 74;
-        else if (headers[c] == "SLOT") minimum = 58;
-        else if (headers[c] == "DURASI") minimum = 78;
+        int minimum = 64;
+        if (headers[c] == "PLAT") minimum = 108;
+        else if (headers[c] == "NAMA") minimum = 132;
+        else if (headers[c] == "WARNA") minimum = 78;
+        else if (headers[c] == "MEREK") minimum = 88;
+        else if (headers[c] == "ID") minimum = 82;
+        else if (headers[c] == "NO") minimum = 44;
+        else if (headers[c] == "JENIS") minimum = 62;
+        else if (headers[c] == "GEDUNG") minimum = 68;
+        else if (headers[c] == "STATUS") minimum = 74;
+        else if (headers[c] == "MASUK") minimum = 64;
+        else if (headers[c] == "SLOT") minimum = 50;
+        else if (headers[c] == "DURASI") minimum = 72;
         if (table->columnWidth(c) < minimum) table->setColumnWidth(c, minimum);
+        if (table->columnWidth(c) > minimum + 36) table->setColumnWidth(c, minimum + 36);
     }
     table->horizontalHeader()->setStretchLastSection(true);
 }
@@ -159,7 +161,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(m_clockTimer, &QTimer::timeout, this, &MainWindow::tickClock);
     m_clockTimer->start(1000);
     tickClock();
-    refreshAll();
     navigate(0);
 }
 
@@ -277,9 +278,13 @@ QWidget *MainWindow::buildBoardPage()
     v->addWidget(desc);
 
     QHBoxLayout *actions = new QHBoxLayout;
-    QPushButton *refresh = makeButton(QStringLiteral("MUAT ULANG PAPAN"), "ghost");
+    QPushButton *refresh = makeButton(QStringLiteral("MUAT ULANG PAPAN"), "ghost", "Menyegarkan tampilan papan dari data yang sedang dimuat");
     QPushButton *undo = makeButton(QStringLiteral("BATALKAN (UNDO)"), "ghost", "Mengembalikan keadaan sebelum perubahan terakhir");
-    connect(refresh, &QPushButton::clicked, this, &MainWindow::refreshAll);
+    connect(refresh, &QPushButton::clicked, this, [this]() {
+        refreshAll();
+        setStatus("Papan dimuat ulang.");
+        if (m_boardTable) m_boardTable->flash(0);
+    });
     connect(undo, &QPushButton::clicked, this, &MainWindow::undo);
     actions->addWidget(refresh);
     actions->addWidget(undo);
@@ -317,11 +322,18 @@ QWidget *MainWindow::buildDataPage()
     m_search = makeField(QStringLiteral("Nomor plat, mis. B 1234 ABC"));
     QPushButton *bin = makeButton(QStringLiteral("BINARY SEARCH"), "ghost");
     QPushButton *bst = makeButton(QStringLiteral("BST SEARCH"), "ghost");
+    QPushButton *reset = makeButton(QStringLiteral("TAMPILKAN SEMUA"), "ghost");
     connect(bin, &QPushButton::clicked, this, &MainWindow::searchBinary);
     connect(bst, &QPushButton::clicked, this, &MainWindow::searchBst);
+    connect(reset, &QPushButton::clicked, this, [this]() {
+        refreshAll();
+        m_validation->setText("Menampilkan seluruh data.");
+        setStatus("Tabel dikembalikan ke daftar penuh.");
+    });
     searchRow->addWidget(m_search, 1);
     searchRow->addWidget(bin);
     searchRow->addWidget(bst);
+    searchRow->addWidget(reset);
     left->addLayout(searchRow);
 
     m_dataTable = new FlapTable;
@@ -408,12 +420,14 @@ QWidget *MainWindow::buildQueuePage()
     left->addWidget(makeLabel(QStringLiteral("Queue menyimpan nomor plat yang menunggu. Stack menyimpan keadaan papan untuk dibatalkan."), "pageDesc"));
 
     QHBoxLayout *actions = new QHBoxLayout;
+    m_queueInput = makeField(QStringLiteral("Nomor plat, mis. B 1234 ABC"));
     QPushButton *enq = makeButton(QStringLiteral("AMBIL NOMOR ANTREAN"), "primary");
     QPushButton *deq = makeButton(QStringLiteral("LAYANI ANTREAN"), "ghost");
     QPushButton *undo = makeButton(QStringLiteral("UNDO PERUBAHAN"), "ghost");
     connect(enq, &QPushButton::clicked, this, &MainWindow::enqueueVehicle);
     connect(deq, &QPushButton::clicked, this, &MainWindow::dequeueVehicle);
     connect(undo, &QPushButton::clicked, this, &MainWindow::undo);
+    actions->addWidget(m_queueInput, 1);
     actions->addWidget(enq);
     actions->addWidget(deq);
     actions->addWidget(undo);
@@ -429,6 +443,8 @@ QWidget *MainWindow::buildQueuePage()
     QLabel *stackInfo = makeLabel(QStringLiteral("Setiap tambah, ubah, hapus, sortir, dan muat data menyimpan satu keadaan."), "pageDesc");
     stackInfo->setWordWrap(true);
     right->addWidget(stackInfo);
+    m_stackInfo = makeLabel(QStringLiteral("Tumpukan undo: 0 keadaan"), "resultLabel");
+    right->addWidget(m_stackInfo);
     right->addStretch(1);
 
     h->addLayout(left, 1);
@@ -456,6 +472,8 @@ QWidget *MainWindow::buildRoutePage()
     row->addWidget(m_to);
     QPushButton *go = makeButton(QStringLiteral("HITUNG RUTE"), "primary");
     connect(go, &QPushButton::clicked, this, &MainWindow::computeRoute);
+    connect(m_from, &QComboBox::currentTextChanged, this, [this](const QString &) { computeRoute(); });
+    connect(m_to, &QComboBox::currentTextChanged, this, [this](const QString &) { computeRoute(); });
     row->addWidget(go);
     row->addStretch(1);
     v->addLayout(row);
@@ -501,7 +519,7 @@ QWidget *MainWindow::buildRankPage()
     connect(bst, &QPushButton::clicked, this, [this]() {
         m_bstInfo->setText("Simpul BST: " + QString::number(m_store.bstNodeCount()) +
                            "   |   Tinggi: " + QString::number(m_store.bstHeight()));
-        setStatus("Statistik BST dihitung dari plat yang tersimpan.");
+        setStatus("Statistik BST dihitung dari " + QString::number(m_store.size()) + " data.");
     });
     row->addWidget(rank);
     row->addWidget(bst);
@@ -525,7 +543,11 @@ void MainWindow::navigate(int index)
         m_nav[i]->setChecked(i == index);
     if (index == 0) refreshAll();
     if (index == 3) computeRoute();
-    if (index == 4) computeRanking();
+    if (index == 4)
+    {
+        computeRanking();
+        setStatus("Peringkat durasi disusun dengan heap maksimum.");
+    }
 }
 
 void MainWindow::tickClock()
@@ -550,8 +572,17 @@ void MainWindow::logLine(const QString &text)
 
 void MainWindow::pushUndo()
 {
-    m_undo.append(m_store.snapshot());
+    m_undo.append(UndoState{m_store.displayRows(), m_store.isSorted()});
     if (m_undo.size() > 30) m_undo.removeFirst();
+    if (m_stackInfo)
+        m_stackInfo->setText("Tumpukan undo: " + QString::number(m_undo.size()) + " keadaan");
+}
+
+void MainWindow::dropUndo()
+{
+    if (!m_undo.isEmpty()) m_undo.removeLast();
+    if (m_stackInfo)
+        m_stackInfo->setText("Tumpukan undo: " + QString::number(m_undo.size()) + " keadaan");
 }
 
 void MainWindow::undo()
@@ -562,7 +593,8 @@ void MainWindow::undo()
         m_validation->setText("Stack undo kosong.");
         return;
     }
-    m_store.restore(m_undo.takeLast());
+    const UndoState state = m_undo.takeLast();
+    m_store.restore(state.rows, state.sorted);
     m_selectedId.clear();
     logLine("Undo: keadaan papan dikembalikan.");
     setStatus("Perubahan terakhir dibatalkan.");
@@ -625,7 +657,7 @@ void MainWindow::addVehicle()
     QString error;
     if (!m_store.add(v, &error))
     {
-        m_undo.removeLast();
+        dropUndo();
         m_validation->setText("Validasi: " + error);
         setStatus("Data ditolak: " + error);
         return;
@@ -650,18 +682,23 @@ void MainWindow::updateVehicle()
     if (!problem.isEmpty())
     {
         m_validation->setText("Validasi: " + problem);
+        setStatus("Data ditolak: " + problem);
         return;
     }
     v.id = m_selectedId;
     pushUndo();
+    const QVector<Vehicle> before = m_store.displayRows();
+    const bool wasSorted = m_store.isSorted();
     QString error;
     if (!m_store.remove(m_selectedId, &error) || !m_store.add(v, &error))
     {
-        m_undo.removeLast();
+        m_store.restore(before, wasSorted);
+        dropUndo();
         m_validation->setText("Gagal memperbarui: " + error);
         setStatus("Pembaruan gagal.");
         return;
     }
+    m_selectedId = v.id;
     m_validation->setText("Data " + v.id + " diperbarui.");
     logLine("Ubah " + v.id + " menjadi " + v.plate + ".");
     setStatus("Data diperbarui.");
@@ -679,7 +716,7 @@ void MainWindow::removeVehicle()
     QString error;
     if (!m_store.remove(m_selectedId, &error))
     {
-        m_undo.removeLast();
+        dropUndo();
         setStatus(error);
         return;
     }
@@ -705,6 +742,12 @@ void MainWindow::searchBinary()
     if (key.isEmpty())
     {
         setStatus("Masukkan plat yang dicari.");
+        return;
+    }
+    if (!m_store.isSorted())
+    {
+        m_validation->setText("Data belum terurut. Tekan SORTIR PLAT lebih dulu.");
+        setStatus("Binary Search membutuhkan data terurut.");
         return;
     }
     Vehicle *found = m_store.binarySearch(key);
@@ -761,7 +804,7 @@ void MainWindow::loadFile()
     QString error;
     if (!m_store.load(dataFilePath(), &error))
     {
-        m_undo.removeLast();
+        dropUndo();
         setStatus(error);
         return;
     }
@@ -772,14 +815,15 @@ void MainWindow::loadFile()
 
 void MainWindow::enqueueVehicle()
 {
-    const QString key = m_fPlate->text().trimmed().toUpper();
+    const QString key = m_queueInput ? m_queueInput->text().trimmed().toUpper()
+                                     : m_fPlate->text().trimmed().toUpper();
     if (key.isEmpty())
     {
-        setStatus("Isi nomor plat pada form untuk mengambil antrean.");
+        setStatus("Isi nomor plat pada kotak antrean.");
         return;
     }
     m_queue.append(key);
-    m_queueList->addItem(QString::number(m_queue.size()) + ".  " + key);
+    if (m_queueInput) m_queueInput->clear();
     logLine("Antrean bertambah: " + key + ".");
     setStatus(key + " masuk antrean.");
     refreshAll();
@@ -837,7 +881,6 @@ void MainWindow::computeRanking()
     m_bstInfo->setText("Simpul BST: " + QString::number(m_store.bstNodeCount()) +
                        "   |   Tinggi: " + QString::number(m_store.bstHeight()) +
                        "   |   Data: " + QString::number(m_store.size()));
-    setStatus("Peringkat durasi disusun dengan heap maksimum.");
 }
 
 void MainWindow::fillTable(FlapTable *table, const QVector<Vehicle> &rows,
@@ -863,7 +906,7 @@ void MainWindow::selectRow(FlapTable *table, int row)
     QTableWidgetItem *item = table->item(row, 0);
     if (!item) return;
     const QString first = item->text();
-    for (const Vehicle &v : m_store.insertionOrder())
+    for (const Vehicle &v : m_store.displayRows())
     {
         if (v.id == first || v.plate == first)
         {
@@ -887,12 +930,15 @@ void MainWindow::selectRow(FlapTable *table, int row)
 
 void MainWindow::refreshAll()
 {
-    const QVector<Vehicle> rows = m_store.insertionOrder();
-    m_countOccupied->setText(QString::number(rows.size()));
+    const QVector<Vehicle> rows = m_store.displayRows();
+    int occupied = 0;
+    for (const Vehicle &v : rows)
+        if (v.status.compare(QStringLiteral("Keluar"), Qt::CaseInsensitive) != 0) ++occupied;
+    m_countOccupied->setText(QString::number(occupied));
     m_countData->setText(QString::number(rows.size()));
     m_countQueue->setText(QString::number(m_queue.size()));
 
-    QVector<Vehicle> boardRows = rows;
+    QVector<Vehicle> boardRows = m_store.insertionOrder();
     if (boardRows.size() > 8) boardRows = boardRows.mid(boardRows.size() - 8);
     std::reverse(boardRows.begin(), boardRows.end());
     fillTable(m_boardTable, boardRows, compactHeaders(), false);
@@ -901,13 +947,24 @@ void MainWindow::refreshAll()
     if (m_queueList)
     {
         m_queueList->clear();
-        for (int i = 0; i < m_queue.size(); ++i)
-            m_queueList->addItem(QString::number(i + 1) + ".  " + m_queue[i]);
+        if (m_queue.isEmpty())
+        {
+            QListWidgetItem *hint = new QListWidgetItem(QStringLiteral("Antrean kosong. Ketik nomor plat lalu tekan AMBIL NOMOR ANTREAN."));
+            hint->setFlags(Qt::NoItemFlags);
+            m_queueList->addItem(hint);
+        }
+        else
+        {
+            for (int i = 0; i < m_queue.size(); ++i)
+                m_queueList->addItem(QString::number(i + 1) + ".  " + m_queue[i]);
+        }
     }
     if (m_logList)
     {
         m_logList->clear();
         m_logList->addItems(m_log.mid(0, 40));
     }
+    if (m_stackInfo)
+        m_stackInfo->setText("Tumpukan undo: " + QString::number(m_undo.size()) + " keadaan");
     computeRanking();
 }

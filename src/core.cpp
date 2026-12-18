@@ -75,7 +75,17 @@ bool ParkingStore::add(const Vehicle &v, QString *error)
     }
 
     m_slots[m_count++] = copy;
-    m_sorted = false;
+    if (m_sorted && m_count > 1)
+    {
+        // Array sedang terurut: susipkan data baru pada posisi yang benar
+        // agar urutan tetap terpelihara setelah penambahan.
+        Vehicle *tmp[CAPACITY]{};
+        mergeSort(m_slots, 0, m_count - 1, tmp);
+    }
+    else
+    {
+        m_sorted = false;
+    }
     rebuildBst();
     return true;
 }
@@ -111,7 +121,15 @@ bool ParkingStore::remove(const QString &id, QString *error)
         }
     }
     delete victim;
-    m_sorted = false;
+    if (m_sorted && m_count > 1)
+    {
+        Vehicle *tmp[CAPACITY]{};
+        mergeSort(m_slots, 0, m_count - 1, tmp);
+    }
+    else
+    {
+        m_sorted = false;
+    }
     rebuildBst();
     return true;
 }
@@ -136,10 +154,24 @@ QVector<Vehicle> ParkingStore::snapshot() const
     return insertionOrder();
 }
 
-void ParkingStore::restore(const QVector<Vehicle> &rows)
+QVector<Vehicle> ParkingStore::arrayOrder() const
+{
+    QVector<Vehicle> out;
+    out.reserve(m_count);
+    for (int i = 0; i < m_count; ++i) out.append(*m_slots[i]);
+    return out;
+}
+
+QVector<Vehicle> ParkingStore::displayRows() const
+{
+    return m_sorted ? arrayOrder() : insertionOrder();
+}
+
+void ParkingStore::restore(const QVector<Vehicle> &rows, bool sorted)
 {
     clear();
     for (const Vehicle &v : rows) add(v);
+    if (sorted) mergeSort();
 }
 
 void ParkingStore::merge(Vehicle **a, int left, int mid, int right, Vehicle **tmp)
@@ -168,7 +200,11 @@ void ParkingStore::mergeSort(Vehicle **a, int left, int right, Vehicle **tmp)
 
 void ParkingStore::mergeSort()
 {
-    if (m_sorted || m_count < 2) return;
+    if (m_sorted || m_count < 2)
+    {
+        m_sorted = true;
+        return;
+    }
     Vehicle *tmp[CAPACITY]{};
     mergeSort(m_slots, 0, m_count - 1, tmp);
     m_sorted = true;
@@ -188,14 +224,14 @@ Vehicle *ParkingStore::binarySearch(const QString &plate) const
     return nullptr;
 }
 
-ParkingStore::BstNode *ParkingStore::buildBst(int left, int right)
+ParkingStore::BstNode *ParkingStore::buildBst(Vehicle **sorted, int left, int right)
 {
     if (left > right) return nullptr;
     int mid = left + (right - left) / 2;
     BstNode *node = new BstNode;
-    node->value = m_slots[mid];
-    node->left = buildBst(left, mid - 1);
-    node->right = buildBst(mid + 1, right);
+    node->value = sorted[mid];
+    node->left = buildBst(sorted, left, mid - 1);
+    node->right = buildBst(sorted, mid + 1, right);
     return node;
 }
 
@@ -203,8 +239,19 @@ void ParkingStore::rebuildBst()
 {
     clearBst(m_root);
     m_root = nullptr;
-    mergeSort();
-    if (m_count > 0) m_root = buildBst(0, m_count - 1);
+    if (m_count == 0) return;
+
+    // BST selalu dibangun dari salinan yang sudah terurut menurut plat.
+    // Array m_slots tidak diubah di sini supaya urutan sisipan tetap utuh
+    // sampai pengguna menekan tombol SORTIR.
+    Vehicle *sorted[CAPACITY]{};
+    for (int i = 0; i < m_count; ++i) sorted[i] = m_slots[i];
+    if (m_count > 1)
+    {
+        Vehicle *tmp[CAPACITY]{};
+        mergeSort(sorted, 0, m_count - 1, tmp);
+    }
+    m_root = buildBst(sorted, 0, m_count - 1);
 }
 
 Vehicle *ParkingStore::bstSearch(BstNode *node, const QString &plate) const
@@ -294,9 +341,13 @@ bool ParkingStore::load(const QString &path, QString *error)
         ++ok;
     }
     file.close();
+    if (ok == 0)
+    {
+        if (error) *error = "File tidak berisi data yang valid.";
+        return false;
+    }
     restore(rows);
-    if (ok == 0 && error) *error = "File tidak berisi data yang valid.";
-    return ok > 0;
+    return true;
 }
 
 QVector<Vehicle> ParkingStore::durationRanking() const

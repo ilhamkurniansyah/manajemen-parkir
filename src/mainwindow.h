@@ -53,10 +53,16 @@ private:
     void setStatus(const QString &text);
     void logLine(const QString &text);
     void pushUndo();
+    void dropUndo();
     void selectRow(FlapTable *table, int row);
 
     ParkingStore m_store;
-    QVector<QVector<Vehicle>> m_undo;
+    struct UndoState
+    {
+        QVector<Vehicle> rows;
+        bool sorted = false;
+    };
+    QVector<UndoState> m_undo;
     QStringList m_queue;
     QStringList m_log;
 
@@ -87,6 +93,8 @@ private:
     QComboBox *m_to = nullptr;
 
     QListWidget *m_queueList = nullptr;
+    QLineEdit *m_queueInput = nullptr;
+    QLabel *m_stackInfo = nullptr;
     QListWidget *m_logList = nullptr;
     QListWidget *m_adjList = nullptr;
     QLabel *m_validation = nullptr;
